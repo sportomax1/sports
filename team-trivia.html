@@ -3,24 +3,28 @@
 const teams={bal:'Baltimore Ravens',kc:'Kansas City Chiefs',buf:'Buffalo Bills',cin:'Cincinnati Bengals',phi:'Philadelphia Eagles',det:'Detroit Lions',sf:'San Francisco 49ers',mia:'Miami Dolphins',hou:'Houston Texans',gb:'Green Bay Packers',dal:'Dallas Cowboys',min:'Minnesota Vikings',den:'Denver Broncos',pit:'Pittsburgh Steelers',ten:'Tennessee Titans',nyg:'New York Giants',chi:'Chicago Bears',lac:'Los Angeles Chargers',lv:'Las Vegas Raiders',no:'New Orleans Saints',sea:'Seattle Seahawks',cle:'Cleveland Browns',atl:'Atlanta Falcons',car:'Carolina Panthers',ari:'Arizona Cardinals',ne:'New England Patriots',jax:'Jacksonville Jaguars',ind:'Indianapolis Colts',lar:'Los Angeles Rams',nyj:'New York Jets',tb:'Tampa Bay Buccaneers',wsh:'Washington Commanders'};
 const colleges={97:'Louisville',213:'Penn State',61:'Georgia',9:'Arizona State',120:'Maryland',2641:'Texas Tech',2305:'Kansas State',201:'Oklahoma',2:'Auburn',2005:'Air Force',275:'Wisconsin',99:'LSU',130:'Michigan',194:'Ohio State',228:'Clemson',333:'Alabama',251:'Texas',158:'Nebraska',142:'Missouri',66:'Iowa State',2390:'Miami (OH)',59:'Georgia Tech',84:'Indiana',38:'Colorado',2509:'Purdue',150:'Duke',103:'Boston College',153:'North Carolina',2633:'Tennessee',2567:'SMU',2628:'TCU',183:'Syracuse',8:'Arkansas',265:'Washington',245:'Texas A&M',52:'Florida State',145:'Ole Miss',2116:'UCF',2294:'Iowa',252:'BYU',24:'Stanford',12:'Arizona',87:'Notre Dame',127:'Michigan State',204:'Oregon State',2483:'Oregon',2638:'UTEP',135:'Minnesota',344:'Mississippi State',41:'UConn',2026:'Appalachian State',259:'Virginia Tech',58:'South Florida',356:'Illinois',25:'California',221:'Pittsburgh',57:'Florida',2226:'FAU',2429:'Memphis',70:'Idaho',277:'West Virginia'};
 const data=[];
-const api='https://site.api.espn.com/apis/site/v2/sports/football/nfl';
-async function get(url){const r=await fetch(url.replace(/^http:/,'https:'),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+const year=new Date().getFullYear()-(new Date().getMonth()<2?1:0);
+const api='https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/'+year;
+const ref=x=>x?.$ref||x?.athlete?.$ref||x?.team?.$ref;
+const errors=[];
+async function get(url){const r=await fetch(url.replace(/^http:/,'https:'),{cache:'no-store',mode:'cors',credentials:'omit',headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
 const norm=s=>({was:'wsh',jac:'jax',la:'lar',oak:'lv',sd:'lac',stl:'lar'}[String(s).toLowerCase()]||String(s).toLowerCase());
 async function lineup(t){
-const [ro,dc]=await Promise.all([get(api+'/teams/'+t.id+'/roster'),get(api+'/teams/'+t.id+'/depthcharts')]);
-const roster=(ro.athletes||[]).flatMap(g=>g.items||[]), charts=dc.depthchart||dc.depthcharts||[];
-const chart=(Array.isArray(charts)?charts:Object.values(charts)).find(c=>c.positions&&Object.keys(c.positions).some(k=>/qb|quarterback/i.test(k)));
+const dc=await get(api+'/teams/'+t.id+'/depthcharts?lang=en&region=us');
+const charts=dc.items||dc.depthCharts||[];
+const chart=charts.find(c=>c.positions&&Object.entries(c.positions).some(([k,p])=>/^(qb|quarterback)$/i.test(k)||p.position?.abbreviation==='QB'));
 if(!chart)throw Error('Depth chart missing');
 const pos=Object.entries(chart.positions);
-function pick(keys){for(const k of keys){const p=pos.find(([a,b])=>a.toLowerCase()===k||String(b.position?.abbreviation||'').toLowerCase()===k);if(p){const a=p[1].athletes||p[1].items||[];if(a.length)return a[0].athlete||a[0]}}}
-const slots=[pick(['qb']),pick(['rb','hb']),pick(['wr1','lwr','wr']),pick(['wr2','rwr','wr']),pick(['te'])];
-if(slots[2]&&slots[3]&&slots[2].id===slots[3].id){const p=pos.find(([k])=>k.toLowerCase()==='wr');slots[3]=p?.[1]?.athletes?.[1]?.athlete||p?.[1]?.athletes?.[1]}
-const ids=slots.map(a=>String(a?.id||a?.$ref?.split('/').pop()?.split('?')[0]||''));if(ids.some(x=>!x)||new Set(ids).size!==5)throw Error('Incomplete depth chart');
+function pick(keys,index=0){for(const k of keys){const p=pos.find(([a,b])=>a.toLowerCase()===k||String(b.position?.abbreviation||b.abbreviation||'').toLowerCase()===k);if(p){const a=p[1].athletes||p[1].items||[];if(a[index])return a[index]}}}
+const slots=[pick(['qb','quarterback']),pick(['rb','hb','runningback']),pick(['wr1','lwr','wr']),pick(['wr2','rwr'])||pick(['wr'],1),pick(['te','tightend'])];
+if(slots.some(x=>!x))throw Error('Incomplete depth chart');
+const roster=await Promise.all(slots.map(x=>ref(x)?get(ref(x)):x.athlete||x));
+const ids=roster.map(x=>String(x.id));if(new Set(ids).size!==5||roster.some(x=>x.active===false))throw Error('Incomplete active lineup');
 const key=norm(t.abbreviation);
 const players=await Promise.all(ids.map(async id=>{
 const a=roster.find(x=>String(x.id)===id);if(!a)throw Error('Player not on current roster');
-const bio=await get('https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/athletes/'+id);
-const c=a.college||bio.college;const cid=c?.id||c?.$ref?.split('/').pop()?.split('?')[0];if(cid)colleges[cid]=c.name||c.displayName||'College';
+const bio=a;
+let c=a.college||bio.college;if(ref(c)){try{c=await get(ref(c))}catch{}}const cid=c?.id||c?.$ref?.split('/').pop()?.split('?')[0];if(cid)colleges[cid]=c.name||c.displayName||'College';
 let prev=null;const hist=bio.teams||bio.teamHistory||[];
 if(Array.isArray(hist)){const entries=hist.map(x=>x.team||x);const last=entries.filter(x=>x.abbreviation&&norm(x.abbreviation)!==key).pop();if(last)prev=norm(last.abbreviation)}
 const draft=bio.draft||a.draft;const dt=draft?.team;let draftKey=dt?.abbreviation?norm(dt.abbreviation):null;if(!draftKey&&dt?.$ref){try{draftKey=norm((await get(dt.$ref)).abbreviation)}catch{}}
@@ -28,7 +32,7 @@ if(!prev&&draftKey===key)prev='H';
 return [a.fullName||a.displayName,prev,cid||null];
 }));return [key,...players]}
 let loading=false;
-async function load(){if(loading)return;loading=true;data.length=0;$('field').replaceChildren();$('answers').replaceChildren();$('next').hidden=true;$('round').textContent='Loading current NFL depth charts…';$('feedback').textContent='';try{const list=await get(api+'/teams');const ts=list.sports[0].leagues[0].teams.map(x=>x.team);for(let i=0;i<ts.length;i+=4){const batch=await Promise.allSettled(ts.slice(i,i+4).map(lineup));for(const x of batch)if(x.status==='fulfilled')data.push(x.value);$('round').textContent='Checked '+Math.min(i+4,ts.length)+' / '+ts.length+' teams';}if(!data.length)throw Error('No complete current lineups returned');$('source').textContent='ESPN current depth charts fetched '+new Date().toLocaleString()+' · '+data.length+' teams';start()}catch(e){$('round').textContent='Current data unavailable';$('feedback').textContent=e.message+'. Use Refresh rosters to retry.'}finally{loading=false}}
+async function load(){if(loading)return;loading=true;data.length=0;$('field').replaceChildren();$('answers').replaceChildren();$('next').hidden=true;$('round').textContent='Loading current NFL depth charts…';$('feedback').textContent='';try{errors.length=0;const list=await get(api+'/teams?limit=100');const ts=[];for(let i=0;i<(list.items||[]).length;i+=8){const batch=await Promise.allSettled(list.items.slice(i,i+8).map(x=>ref(x)?get(ref(x)):x));for(const x of batch)if(x.status==='fulfilled')ts.push(x.value)}if(!ts.length)throw Error('No teams returned from Core API');for(let i=0;i<ts.length;i+=4){const batch=await Promise.allSettled(ts.slice(i,i+4).map(lineup));for(const [j,x] of batch.entries())if(x.status==='fulfilled')data.push(x.value);else errors.push(ts[i+j].abbreviation+': '+x.reason.message);$('round').textContent='Checked '+Math.min(i+4,ts.length)+' / '+ts.length+' teams';}if(!data.length)throw Error('No complete current lineups returned');$('source').textContent='ESPN current depth charts fetched '+new Date().toLocaleString()+' · '+data.length+' teams';start()}catch(e){$('round').textContent='Current data unavailable';$('feedback').textContent=e.message+'. '+errors.slice(0,5).join(' | ')+' Use Refresh rosters to retry.'}finally{loading=false}}
 function eligible(){return data.filter(q=>q.slice(1).every(p=>$('mode').value==='college'?p[2]:$('mode').value==='prev'?p[1]:p[1]&&p[2]))}
 const $=id=>document.getElementById(id), logo=(id,col=false)=>'https://a.espncdn.com/i/teamlogos/'+(col?'ncaa':'nfl')+'/500/'+id+'.png', shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function img(id,col=false){let e=document.createElement('img');e.src=logo(id,col);e.alt=col?colleges[id]:teams[id];e.onerror=()=>{let s=document.createElement('span');s.textContent=e.alt;e.replaceWith(s)};return e}
