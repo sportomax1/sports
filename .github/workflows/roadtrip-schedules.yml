@@ -1,0 +1,23 @@
+name: RoadTrip schedules
+on:
+  push:
+    paths:
+      - '.github/workflows/roadtrip-schedules.yml'
+      - 'scripts/roadtrip-schedules.py'
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  schedules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python scripts/roadtrip-schedules.py
+      - run: |
+          git config user.name "roadtrip-schedules"
+          git config user.email "actions@users.noreply.github.com"
+          git add roadtrip-schedules.json
+          git diff --cached --quiet || git commit -m "Refresh verified roadtrip schedules"
+          git push
