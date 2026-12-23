@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10151d"><title>Night and Day | Sports Tools</title>
+<style>
+:root{color-scheme:dark;--bg:#10151d;--panel:#171e29;--panel2:#202b39;--line:#303b49;--text:#eaf0f6;--muted:#9daec2;--accent:#dce7f5;--up:#78c8a4;--down:#e79a98;--blue:#91b0d5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,sans-serif}main{max-width:1800px;margin:auto;padding:16px 24px 32px}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}button,input,select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:7px 10px}button{cursor:pointer}button:hover{border-color:var(--muted)}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}button.primary{background:var(--accent);color:#18212d;font-weight:700;border-color:var(--accent)}button.active,button[aria-pressed=true]{background:#354961;border-color:#7690ad;color:white}h1,h2,p{margin:0}h1{font-size:29px;letter-spacing:-.8px;line-height:1.15}h2{font-size:15px}header{display:flex;align-items:center;gap:16px;justify-content:space-between;margin:8px 0 14px}.subtitle{color:var(--muted);font-size:13px;margin-top:4px}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.yearbox{display:flex;align-items:center;gap:5px}.yearbox input{width:76px;text-align:center;font-weight:700;appearance:textfield}.yearbox input::-webkit-inner-spin-button{appearance:none}label{font-size:12px;color:var(--muted)}.period{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}.period strong{color:var(--text)}.tools{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}.league-row{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}.league-row button{display:flex;align-items:center;gap:5px;white-space:nowrap;padding:6px 9px;font-size:12px}.league-row img{width:20px;height:20px;object-fit:contain}.status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px;min-height:25px;margin:3px 0 7px}.status progress{width:130px;height:7px;accent-color:var(--blue)}.coverage{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.coverage:empty{display:none}.coverage span{padding:3px 7px;border:1px solid var(--line);border-radius:5px;font-size:11px;color:var(--muted)}.coverage span.warn{color:#f1c38a;border-color:#705638}.coverage span.ok{color:#b0cec0}.summary{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin:8px 0 12px}.stat{min-width:0;padding:9px 11px;background:var(--panel);border:1px solid var(--line);border-radius:9px;display:flex;align-items:center;gap:9px;min-height:63px}.stat img{width:34px;height:34px;object-fit:contain}.stat .text{min-width:0}.stat .label{font-size:11px;color:var(--muted)}.stat .value{font-weight:800;font-size:19px;font-variant-numeric:tabular-nums;line-height:1.25}.stat .sub{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.up{color:var(--up)}.down{color:var(--down)}.neutral{color:var(--muted)}.panel{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}.tabletools{display:flex;align-items:center;gap:8px;padding:9px 10px;flex-wrap:wrap}.tabletools input{min-width:160px;flex:1 1 200px;max-width:420px}.tabletools select{max-width:100%}.tabletools .count{font-size:12px;color:var(--muted);margin-left:auto}.tablewrap{overflow:auto;max-height:72vh;min-height:100px}table{min-width:740px;width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}th,td{padding:7px 10px;border-bottom:1px solid #293444;white-space:nowrap;text-align:right}th{position:sticky;top:0;z-index:2;background:#202b39;font-size:11px;color:var(--muted);font-weight:600}th button{background:none;border:0;padding:0;color:inherit;font-size:inherit;font-weight:inherit}th button:hover{color:white}th[aria-sort=ascending] button,th[aria-sort=descending] button{color:var(--text)}th:first-child,td:first-child{text-align:left}th:nth-child(2),td:nth-child(2){text-align:left}td.teamcell{width:28%;min-width:205px}td.lcell{font-size:11px;color:var(--muted)}td.record{min-width:105px}td.record small{display:block;color:var(--muted);font-size:11px}td.record b{font-size:15px}tr:hover td{background:#1e2937}.team{display:flex;align-items:center;gap:8px;text-align:left;border:0;background:none;padding:0;font-weight:650;max-width:100%}.team img{width:30px;height:30px;object-fit:contain;flex-shrink:0}.team span{white-space:normal}.team:hover{color:var(--accent);text-decoration:underline}.delta{font-weight:800;min-width:85px;font-size:15px}.movement{width:27%;min-width:170px;max-width:350px}.track{height:18px;position:relative;background:linear-gradient(to right,transparent 49.7%,#7a879655 49.7%,#7a879655 50.3%,transparent 50.3%);border-bottom:1px solid #56637455;margin:0 5px}.segment{position:absolute;top:8px;height:3px;border-radius:4px;min-width:2px}.segment.up{background:var(--up)}.segment.down{background:var(--down)}.segment.neutral{background:var(--muted)}.dot{position:absolute;top:5px;transform:translateX(-50%);width:9px;height:9px;border-radius:50%;background:#a1acba;border:1px solid var(--panel)}.dot.prior{background:var(--panel);border:2px solid #b6c1ce;z-index:1}.dot.now.up{background:var(--up)}.dot.now.down{background:var(--down)}.dot.now.neutral{background:var(--muted)}.axis{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin:0 5px}.legend{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}.legend span{white-space:nowrap}.empty{text-align:center;color:var(--muted);padding:30px 12px}.foot{font-size:12px;color:var(--muted);margin:10px 0;line-height:1.65}.foot a{white-space:nowrap}details{margin:9px 0;font-size:12px;color:var(--muted)}summary{cursor:pointer}.unmatched{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0}.unmatched span{padding:4px 7px;background:var(--panel2);border-radius:5px}dialog{width:min(530px,calc(100% - 24px));max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);padding:18px}dialog::backdrop{background:#000a}.modalhead{display:flex;align-items:center;gap:10px}.modalhead img{width:48px;height:48px;object-fit:contain}.modalhead button{margin-left:auto}.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.compare>div{padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)}.compare strong{font-size:28px;display:block}.modal-delta{font-weight:800;font-size:19px}.error{color:#e79a98}
+@media(max-width:850px){main{padding:12px}.summary{grid-template-columns:1fr 1fr}.tools{margin-left:0}.tabletools .count{margin-left:0}header{align-items:flex-start}h1{font-size:26px}.tablewrap{max-height:67vh}}
+@media(max-width:480px){.summary{gap:5px}.stat{padding:7px;min-height:54px;gap:5px}.stat img{width:25px;height:25px}.stat .value{font-size:17px}.stat .sub{font-size:10px}.controls{gap:7px;padding:8px}.league-row{gap:4px}.league-row button{padding:5px 7px}.tabletools input{max-width:100%}.tabletools select{flex:1}.tabletools{gap:6px}.tablewrap{max-height:65vh}header{gap:8px}header .subtitle{font-size:12px}}
+</style>
+</head>
+<body><main>
+<a href="./index.html">‹ Sports Tools</a>
+<header><div><h1>Night and Day</h1><p class="subtitle">Which teams improved or fell off the most from one season to the next?</p></div><button id="csv" disabled>Export CSV</button></header>
+<section class="controls" aria-label="Season selection">
+<label for="year">Season start year</label><div class="yearbox"><button id="prev" aria-label="Previous season">‹</button><input id="year" type="number" min="1901" step="1" aria-label="Selected season start year"><button id="next" aria-label="Next season">›</button></div><span id="period" class="period"></span>
+<div class="tools"><button id="core">Core Four</button><button id="all">All 8</button><button id="refresh" class="primary">Refresh data</button></div>
+</section>
+<nav class="league-row" id="leagues" aria-label="Select leagues"></nav>
+<div class="status" id="status" role="status" aria-live="polite">Loading standings…</div>
+<div class="coverage" id="coverage"></div>
+<section class="summary" id="summary" aria-label="Comparison summary"></section>
+<section class="panel">
+<div class="tabletools">
+<input id="search" type="search" placeholder="Search team, conference or league…" aria-label="Search teams">
+<select id="direction" aria-label="Change filter"><option value="all">All changes</option><option value="up">Improved</option><option value="down">Declined</option><option value="same">Unchanged</option><option value="rise">Below .500 → .500+</option><option value="fall">.500+ → below .500</option></select>
+<select id="viewleague" aria-label="Results league"><option value="all">All selected leagues</option></select>
+<span class="legend"><span>○ Prior</span><span>● Selected</span><span class="up">▲ Up</span><span class="down">▼ Down</span></span><span class="count" id="count"></span>
+</div>
+<div class="tablewrap" id="results"><div class="empty">Loading standings…</div></div>
+</section>
+<details id="unmatchedDetails" hidden><summary id="unmatchedTitle"></summary><div id="unmatched" class="unmatched"></div></details>
+<p class="foot">Source: <a href="https://www.espn.com/" target="_blank" rel="noopener">ESPN standings</a>. Pro records are regular-season standings; college records are ESPN's overall records, which can include postseason games. CFB covers FBS; college basketball covers Division I. NBA, NHL and NCAA basketball seasons span two calendar years (2025 means 2025–26). Win % = (wins + ½ ties) ÷ games played; NHL overtime/shootout losses count as losses, not standings points. Change is in percentage points (pp). Only teams with games and the same ESPN team ID in both seasons are ranked. In-progress seasons are compared with the entire prior season, not a matched game count. Historical coverage varies.</p>
+</main>
+<dialog id="detail"><div id="detailBody"></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const LEAGUES={
+ NFL:{sport:'football',slug:'nfl',name:'NFL',logo:'nfl'},
+ NBA:{sport:'basketball',slug:'nba',name:'NBA',logo:'nba',winter:true},
+ MLB:{sport:'baseball',slug:'mlb',name:'MLB',logo:'mlb'},
+ NHL:{sport:'hockey',slug:'nhl',name:'NHL',logo:'nhl',winter:true},
+ CFB:{sport:'football',slug:'college-football',name:'CFB',group:80},
+ WNBA:{sport:'basketball',slug:'wnba',name:'WNBA',logo:'wnba'},
+ NCAAM:{sport:'basketball',slug:'mens-college-basketball',name:'NCAA MBB',group:50,winter:true},
+ NCAAW:{sport:'basketball',slug:'womens-college-basketball',name:'NCAA WBB',group:50,winter:true}
+};
+const keys=Object.keys(LEAGUES),core=keys.slice(0,4),today=new Date(),maxYear=today.getFullYear();
+const startDefault=today.getMonth()<6?maxYear-1:maxYear;
+const escapeHTML=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeURL=v=>{try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return ''}};
+const img=(url,cls='')=>safeURL(url)?'<img class="'+cls+'" src="'+escapeHTML(safeURL(url))+'" alt="" loading="lazy" onerror="this.remove()">':'';
+const seasonLabel=(k,y)=>LEAGUES[k].winter?y+'–'+String(y+1).slice(-2):String(y);
+const apiYear=(k,y)=>y+(LEAGUES[k].winter?1:0);
+const endpoint=(k,y,web=false)=>{const l=LEAGUES[k];return 'https://'+(web?'site.web.api':'site.api')+'.espn.com/apis/v2/sports/'+l.sport+'/'+l.slug+'/standings?season='+apiYear(k,y)+(l.group?'&group='+l.group+'&level=3':'')};
+const pct=v=>(v*100).toFixed(1)+'%';
+const rounded=v=>Math.round(v*1000)/10;
+const sign=v=>rounded(v)>0?'up':rounded(v)<0?'down':'neutral';
+const delta=v=>(rounded(v)>0?'+':rounded(v)<0?'−':'')+Math.abs(rounded(v)).toFixed(1)+' pp';
+const cache=new Map();
+let selected=new Set(core),rows=[],unmatched=[],visible=[],sort='delta',descending=true,request=0,controller=null,lastYear=startDefault,loading=false;
+try{const qp=new URLSearchParams(location.search),y=Number(qp.get('year'));if(Number.isInteger(y)&&y>=1901&&y<=maxYear)lastYear=y;const ls=qp.get('leagues')?.split(',').filter(k=>keys.includes(k));if(ls?.length)selected=new Set(ls)}catch{}
+$('year').max=maxYear;$('year').value=lastYear;
+function setURL(){const u=new URL(location.href);u.searchParams.set('year',lastYear);u.searchParams.set('leagues',[...selected].join(','));try{history.replaceState(null,'',u)}catch{}}
+function yearUI(){$('period').innerHTML='<strong>'+(lastYear-1)+'</strong> → <strong>'+lastYear+'</strong>';$('prev').disabled=lastYear<=1901;$('next').disabled=lastYear>=maxYear}
+function renderLeagues(){
+ $('leagues').innerHTML=keys.map(k=>{const l=LEAGUES[k];return '<button type="button" data-league="'+k+'" aria-pressed="'+selected.has(k)+'">'+(l.logo?img('https://a.espncdn.com/i/teamlogos/leagues/500/'+l.logo+'.png'):'')+l.name+'</button>'}).join('');
+ $('core').setAttribute('aria-pressed',String(selected.size===4&&core.every(k=>selected.has(k))));$('all').setAttribute('aria-pressed',String(selected.size===keys.length));
+ const filter=$('viewleague'),old=filter.value;filter.innerHTML='<option value="all">All selected leagues</option>'+keys.filter(k=>selected.has(k)).map(k=>'<option value="'+k+'">'+LEAGUES[k].name+'</option>').join('');filter.value=selected.has(old)?old:'all';
+}
+function number(v){if(v===null||v===undefined||v==='')return null;const n=Number(v);return Number.isFinite(n)&&n>=0?n:null}
+function statValue(stats,name){const s=stats.find(x=>x.name===name);return number(s?.value??s?.displayValue)}
+// ESPN includes repeated stat names for home/away/conference splits. The explicit overall record is authoritative.
+function parseRecord(entry,k,y){
+ const stats=entry.stats||[],overall=stats.find(s=>String(s.name).toLowerCase()==='overall'),match=String(overall?.displayValue??overall?.summary??'').match(/^\s*(\d+)\s*[-–]\s*(\d+)(?:\s*[-–]\s*(\d+))?(?:\s*[-–]\s*(\d+))?/);
+ let w,l,t=0,ot=0;
+ if(match){w=+match[1];l=+match[2];if(k==='NHL'){if(match[4]!==undefined){t=+match[3];ot=+match[4]}else if(y<2005){t=statValue(stats,'ties')??0;ot=statValue(stats,'otLosses')??statValue(stats,'overtimeLosses')??(+match[3]||0)}else ot=+match[3]||0}else t=+match[3]||0}
+ else if(!LEAGUES[k].group){w=statValue(stats,'wins');l=statValue(stats,'losses');t=statValue(stats,'ties')??0;ot=k==='NHL'?(statValue(stats,'otLosses')??statValue(stats,'overtimeLosses')??0):0}
+ else return null;
+ if(w===null||l===null||w===undefined||l===undefined)return null;
+ const games=w+l+t+ot,gp=statValue(stats,'gamesPlayed');
+ if(!games||!Number.isFinite(games))return null;
+ // Reject inconsistent pro records rather than misleadingly computing a percentage.
+ if(!LEAGUES[k].group&&gp!==null&&gp>0&&gp!==games)return null;
+ const record=[w,l,...(k==='NHL'?(y<2005?[t,ot]:[ot]):(t?[t]:[]))].join('–');
+ return {w,l,t,ot,games,pct:(w+t/2)/games,record};
+}
+function parseStandings(data,k,y){
+ if(Number(data?.season?.year)!==apiYear(k,y))throw Error('ESPN returned an unverified or different season');
+ const teams=new Map(),missing=new Map();
+ function walk(node,group=''){
+  const name=node.name||group;
+  for(const entry of node.standings?.entries||[]){
+   const t=entry.team||{},id=String(t.id||'');if(!id)continue;
+   const rec=parseRecord(entry,k,y);
+   const meta={id,name:t.displayName||t.shortDisplayName||t.name||id,abbr:t.abbreviation||'',logo:safeURL(t.logos?.[0]?.href||t.logo),group:name};
+   if(rec){if(!teams.has(id)||teams.get(id).games<rec.games)teams.set(id,{...meta,...rec});missing.delete(id)}
+   else if(!teams.has(id))missing.set(id,meta);
+  }
+  for(const child of node.children||[])walk(child,name);
+ }
+ walk(data);
+ if(!teams.size)throw Error('No verified team records available');
+ return {teams,missing,partial:!!data.season.endDate&&new Date(data.season.endDate)>new Date(),label:data.season.displayName||seasonLabel(k,y)};
+}
+async function getSeason(k,y,force,signal){
+ const key=k+':'+y,old=cache.get(key);if(!force&&old&&Date.now()-old.time<(old.data.partial?300000:86400000))return old.data;
+ let err;
+ for(const web of [false,true]){
+  const local=new AbortController(),abort=()=>local.abort(),timer=setTimeout(abort,28000);
+  signal.addEventListener('abort',abort,{once:true});
+  if(signal.aborted)abort();
+  try{const response=await fetch(endpoint(k,y,web),{signal:local.signal,cache:force?'no-store':'default'});if(!response.ok)throw Error('HTTP '+response.status);const data=parseStandings(await response.json(),k,y);cache.set(key,{time:Date.now(),data});return data}
+  catch(e){if(signal.aborted)throw e;err=e}
+  finally{clearTimeout(timer);signal.removeEventListener('abort',abort)}
+ }
+ throw err||Error('Standings unavailable');
+}
+function compareLeague(k,y,a,b){
+ const list=[],missing=[];
+ for(const [id,current] of b.teams){const prior=a.teams.get(id);if(!prior){missing.push({k,name:current.name,reason:'No prior record'});continue}list.push({key:k+':'+id,k,name:current.name,logo:current.logo||prior.logo,prior,current,delta:current.pct-prior.pct,y,partial:b.partial})}
+ for(const [id,prior] of a.teams)if(!b.teams.has(id))missing.push({k,name:prior.name,reason:'No selected-season record'});
+ for(const [id,t] of b.missing)if(!a.teams.has(id)&&!b.teams.has(id))missing.push({k,name:t.name,reason:'No valid games'});
+ return {list,missing};
+}
+async function load(force=false){
+ const token=++request;controller?.abort();controller=new AbortController();const signal=controller.signal;
+ yearUI();setURL();renderLeagues();loading=true;rows=[];unmatched=[];visible=[];$('coverage').replaceChildren();$('unmatchedDetails').hidden=true;$('csv').disabled=true;$('summary').innerHTML='';$('results').innerHTML='<div class="empty">Fetching both seasons…</div>';$('count').textContent='';
+ let pending=keys.filter(k=>selected.has(k)),done=0,total=pending.length;
+ const update=()=>{$('status').innerHTML='Loaded '+done+' of '+total+' leagues <progress max="'+total+'" value="'+done+'" aria-label="League loading progress"></progress>'};
+ update();
+ const outcomes=new Map();
+ async function worker(){while(pending.length&&!signal.aborted){
+  const k=pending.shift(),y=lastYear;
+  try{const [a,b]=await Promise.all([getSeason(k,y-1,force,signal),getSeason(k,y,force,signal)]);if(token!==request)return;
+   const c=compareLeague(k,y,a,b);rows.push(...c.list);unmatched.push(...c.missing);outcomes.set(k,{text:LEAGUES[k].name+' '+c.list.length+' matched'+(b.partial?' · in progress':'')+(c.missing.length?' · '+c.missing.length+' unmatched':''),warn:!c.list.length||b.partial||c.missing.length>0});
+  }catch(e){if(token!==request)return;outcomes.set(k,{text:LEAGUES[k].name+' unavailable: '+(e.message||'request failed'),warn:true,error:true})}
+  finally{if(token===request){done++;update();$('coverage').innerHTML=keys.filter(x=>outcomes.has(x)).map(x=>{const o=outcomes.get(x);return '<span class="'+(o.warn?'warn':'ok')+'">'+escapeHTML(o.text)+'</span>'}).join('');render()}}
+ }}
+ await Promise.all(Array.from({length:Math.min(3,total)},worker));if(token!==request)return;
+ loading=false;const failed=[...outcomes.values()].filter(o=>o.error).length;
+ $('status').textContent=rows.length?rows.length+' teams compared across '+(total-failed)+' of '+total+' selected leagues'+(failed?' · '+failed+' unavailable; refresh to retry':''):'No comparable records returned. Try another season or refresh.';
+ render();
+ $('unmatchedDetails').hidden=!unmatched.length;$('unmatchedTitle').textContent=unmatched.length+' teams not comparable across both seasons';
+ $('unmatched').innerHTML=unmatched.sort((a,b)=>a.k.localeCompare(b.k)||a.name.localeCompare(b.name)).map(x=>'<span>'+escapeHTML(LEAGUES[x.k].name+' · '+x.name+' · '+x.reason)+'</span>').join('');
+}
+function stat(label,value,sub='',logo='',css=''){return '<div class="stat">'+img(logo)+'<div class="text"><div class="label">'+label+'</div><div class="value '+css+'">'+value+'</div><div class="sub">'+escapeHTML(sub)+'</div></div></div>'}
+function movement(r){const a=r.prior.pct*100,b=r.current.pct*100,cls=sign(r.delta);return '<div class="track" aria-label="'+pct(r.prior.pct)+' to '+pct(r.current.pct)+'"><i class="segment '+cls+'" style="left:'+Math.min(a,b)+'%;width:'+Math.abs(a-b)+'%"></i><i class="dot prior" style="left:'+a+'%"></i><i class="dot now '+cls+'" style="left:'+b+'%"></i></div>'}
+function render(){
+ const query=$('search').value.trim().toLowerCase(),dir=$('direction').value,league=$('viewleague').value;
+ const base=rows.filter(r=>league==='all'||r.k===league);
+ const ups=base.filter(r=>rounded(r.delta)>0),downs=base.filter(r=>rounded(r.delta)<0),best=ups.reduce((x,y)=>!x||y.delta>x.delta?y:x,null),worst=downs.reduce((x,y)=>!x||y.delta<x.delta?y:x,null);
+ $('summary').innerHTML=stat('Teams compared',base.length,base.length-ups.length-downs.length+' unchanged')+stat('Improved / declined','<span class="up">'+ups.length+'</span> / <span class="down">'+downs.length+'</span>','Based on rounded percentage-point change')+stat('Biggest improvement',best?delta(best.delta):'—',best?best.name+' · '+LEAGUES[best.k].name:'',best?.logo,'up')+stat('Biggest decline',worst?delta(worst.delta):'—',worst?worst.name+' · '+LEAGUES[worst.k].name:'',worst?.logo,'down');
+ visible=base.filter(r=>{
+  if(query&&![r.name,r.prior.name,r.current.abbr,r.k,LEAGUES[r.k].name,r.current.group,r.prior.group].join(' ').toLowerCase().includes(query))return false;
+  const d=rounded(r.delta);return dir==='all'||(dir==='up'&&d>0)||(dir==='down'&&d<0)||(dir==='same'&&!d)||(dir==='rise'&&r.prior.pct<.5&&r.current.pct>=.5)||(dir==='fall'&&r.prior.pct>=.5&&r.current.pct<.5);
+ });
+ const value=(r,key)=>key==='prior'?r.prior.pct:key==='current'?r.current.pct:key==='abs'?Math.abs(r.delta):key==='league'?r.k:key==='name'?r.name:r.delta;
+ visible.sort((a,b)=>{const x=value(a,sort),y=value(b,sort),d=typeof x==='string'?x.localeCompare(y):x-y;return (descending?-d:d)||a.name.localeCompare(b.name)||a.k.localeCompare(b.k)});
+ $('count').textContent=visible.length+' / '+base.length+' teams';$('csv').disabled=!visible.length;
+ if(!visible.length){$('results').innerHTML='<div class="empty">'+(loading?'Loading standings…':rows.length?'No teams match these filters.':'No comparable team records available.')+'</div>';return}
+ const head=(key,label)=>'<th '+(sort===key?'aria-sort="'+(descending?'descending':'ascending')+'"':'aria-sort="none"')+'><button data-sort="'+key+'">'+label+(sort===key?(descending?' ↓':' ↑'):'')+'</button></th>';
+ $('results').innerHTML='<table><thead><tr>'+head('name','Team')+head('league','League')+head('prior','Prior · '+(lastYear-1))+head('current','Selected · '+lastYear)+head('delta','Change (pp)')+head('abs','Magnitude')+'<th class="movement"><div class="axis"><span>0%</span><span>50%</span><span>100%</span></div></th></tr></thead><tbody>'+visible.map(r=>'<tr><td class="teamcell"><button class="team" data-team="'+escapeHTML(r.key)+'">'+img(r.logo)+'<span>'+escapeHTML(r.name)+'</span></button></td><td class="lcell">'+LEAGUES[r.k].name+'</td><td class="record"><b>'+pct(r.prior.pct)+'</b><small>'+r.prior.record+'</small></td><td class="record"><b>'+pct(r.current.pct)+'</b><small>'+r.current.record+'</small></td><td class="delta '+sign(r.delta)+'">'+delta(r.delta)+'</td><td class="neutral">'+Math.abs(rounded(r.delta)).toFixed(1)+'</td><td class="movement">'+movement(r)+'</td></tr>').join('')+'</tbody></table>';
+}
+function openDetail(key){
+ const r=rows.find(x=>x.key===key);if(!r)return;
+ $('detailBody').innerHTML='<div class="modalhead">'+img(r.logo)+'<div><h2>'+escapeHTML(r.name)+'</h2><div class="subtitle">'+escapeHTML(LEAGUES[r.k].name+' · '+r.current.group)+'</div></div><button id="closeDetail" aria-label="Close">✕</button></div><div class="compare">'+[[r.prior,r.y-1],[r.current,r.y]].map(([a,y])=>'<div><label>'+seasonLabel(r.k,y)+'</label><strong>'+pct(a.pct)+'</strong><div>'+a.record+' · '+a.games+' games</div><div class="subtitle">'+escapeHTML(a.name)+'</div></div>').join('')+'</div><div class="modal-delta '+sign(r.delta)+'">'+delta(r.delta)+' season-over-season</div>'+movement(r)+'<div class="axis"><span>0%</span><span>50%</span><span>100%</span></div><p class="foot">'+(r.partial?'Selected season is in progress; prior record is the full season. ':'')+'Win percentage includes half a win for ties and treats overtime losses as losses.</p>';
+ $('detail').showModal();$('closeDetail').onclick=()=>$('detail').close();
+}
+function exportCSV(){
+ const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"',header=['League','Team','ESPN ID','Prior season','Prior record','Prior games','Prior win %','Selected season','Selected record','Selected games','Selected win %','Change (pp)','Selected season in progress'];
+ const data=visible.map(r=>[LEAGUES[r.k].name,r.name,r.current.id,seasonLabel(r.k,r.y-1),r.prior.record,r.prior.games,pct(r.prior.pct),seasonLabel(r.k,r.y),r.current.record,r.current.games,pct(r.current.pct),rounded(r.delta),r.partial?'Yes':'No']);
+ const blob=new Blob(['\ufeff'+[header,...data].map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='night-and-day-'+lastYear+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function changeYear(y){if(!Number.isInteger(y)||y<1901||y>maxYear){$('year').value=lastYear;return}if(y===lastYear)return;lastYear=y;$('year').value=y;load()}
+$('prev').onclick=()=>changeYear(lastYear-1);$('next').onclick=()=>changeYear(lastYear+1);
+$('year').addEventListener('change',()=>changeYear(Number($('year').value)));$('year').addEventListener('keydown',e=>{if(e.key==='Enter')$('year').blur()});
+$('leagues').onclick=e=>{const b=e.target.closest('[data-league]');if(!b)return;const k=b.dataset.league;if(selected.has(k)){if(selected.size===1)return;selected.delete(k)}else selected.add(k);load()};
+$('core').onclick=()=>{selected=new Set(core);load()};$('all').onclick=()=>{selected=new Set(keys);load()};$('refresh').onclick=()=>load(true);
+$('search').oninput=render;$('direction').onchange=render;$('viewleague').onchange=render;
+$('results').onclick=e=>{const b=e.target.closest('[data-sort]'),t=e.target.closest('[data-team]');if(t){openDetail(t.dataset.team);return}if(b){const k=b.dataset.sort;if(sort===k)descending=!descending;else{sort=k;descending=!['name','league'].includes(k)}render()}};
+$('detail').onclick=e=>{if(e.target===$('detail'))$('detail').close()};$('csv').onclick=exportCSV;
+load();
+</script></body></html>
