@@ -34,6 +34,56 @@
 .tablewrap{max-height:none}.sectionhead{flex-direction:row;align-items:center}}
 @media(max-width:430px){.kpis{grid-template-columns:repeat(2,1fr)}.side{grid-template-columns:1fr}
 .formulaSummary{align-items:flex-start;flex-wrap:wrap}.formulaSummary strong{margin-left:0;text-align:left;width:calc(100% - 25px)}}
+
+/* Readability pass: leaderboard and player data take priority */
+body{font-size:14px}
+.wrap{width:min(1760px,calc(100% - 28px))}
+.top{padding:10px 0 12px}.top h1{font-size:23px}
+.home{font-size:12px;padding:8px 11px}
+.filters{padding:11px 13px;gap:12px;margin-bottom:10px}
+.field{gap:5px}.field label{font-size:10px}
+.select,.date,.number{min-height:39px;padding:8px 10px;font-size:13px}
+.date{width:150px}.number{width:72px}
+.switch{padding:3px}.switch button{font-size:12px;padding:8px 13px}
+.dateNav{gap:5px}.navbtn{height:39px;width:36px;font-size:18px}
+.btn{min-height:37px;padding:8px 12px;font-size:12px}
+.measurebar{gap:12px;margin:9px 0 10px}
+.status{padding:9px 12px;margin-bottom:10px;font-size:12px}
+.kpis{gap:9px;margin-bottom:11px}
+.kpi{padding:11px 14px}.kpi label{font-size:10px}.kpi strong{font-size:27px;margin:2px 0}.kpi small{font-size:11px}
+.content{grid-template-columns:minmax(0,1fr);gap:10px}
+.tablepanel{padding:13px}
+.sectionhead{margin-bottom:10px}.sectionhead h3{font-size:18px}.sectionhead p{font-size:11px}
+.search{padding:10px 12px;margin-bottom:10px;font-size:13px}
+.tablewrap{max-height:calc(100vh - 290px);min-height:360px}
+.leader{font-size:13px}
+.leader th{padding:10px 11px;font-size:10px}
+.leader td{padding:10px 11px}
+.player{min-width:190px;gap:10px}
+.player img{width:42px;height:42px}
+.player b{font-size:14px}.player small{font-size:11px}
+.score{font-size:17px}
+.side{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.side .panel{padding:12px}
+.side h3{font-size:14px;margin-bottom:8px}
+.side p,.side li{font-size:11px;line-height:1.5}
+.side ul{padding-left:17px;margin:7px 0}
+.legend{gap:8px;padding:6px 0;font-size:11px}
+.formula{margin-top:10px}
+.formulaSummary{padding:11px 13px;gap:14px}
+.formulaSummary b{font-size:13px}.formulaSummary small{font-size:10px}
+.formulaSummary strong{font-size:12px}
+.formulaBody{padding:0 13px 13px}
+.weights{grid-template-columns:repeat(7,minmax(90px,1fr));gap:8px}
+.weight{padding:9px}.weight label{font-size:11px;margin-bottom:6px}
+.weight input{padding:8px;font-size:13px}.weight small{font-size:10px}
+@media(max-width:850px){.side{grid-template-columns:repeat(2,minmax(0,1fr))}.tablewrap{max-height:none}.weights{grid-template-columns:repeat(4,minmax(75px,1fr))}}
+@media(max-width:560px){.wrap{width:calc(100% - 16px)}.top h1{font-size:20px}.filters .field{flex:1 1 45%}.measurebar .field{flex:1 1 45%}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi strong{font-size:24px}.side{grid-template-columns:1fr}
+.weights{grid-template-columns:repeat(2,minmax(0,1fr))}.leader th{padding:8px 7px}.leader td{padding:8px 7px}
+.player{min-width:155px;gap:7px}.player img{width:36px;height:36px}.player b{font-size:12px}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><h1>MVP Award</h1><a class="home" href="./index.html">← Sports Home</a></header>
