@@ -85,47 +85,51 @@ body{font-size:14px}
 }
 
 
-/* Compact control stack; preserve large readable player rows */
+
+/* Space-efficient dashboard: compact containers, unchanged readable type */
 .wrap{width:calc(100% - 20px);max-width:none}
-.top{padding:3px 0 5px;min-height:30px}.top h1{font-size:19px;line-height:1.1}
-.home{font-size:10px;padding:5px 8px}
-.filters{padding:6px 9px;gap:9px;margin-bottom:5px;border-radius:9px;align-items:center}
-.field{gap:2px}.field label{font-size:8px;letter-spacing:.08em}
-.select,.date,.number{min-height:30px;padding:4px 8px;font-size:11px}
-.date{width:125px}.number{width:55px}
-.switch{padding:2px}.switch button{font-size:10px;padding:5px 9px}
-.dateNav{gap:3px}.navbtn{height:30px;width:27px;font-size:14px}
-.btn{min-height:29px;padding:5px 9px;font-size:10px}
-.measurebar{gap:9px;margin:4px 0 5px;align-items:center}
-.measurebar .field{gap:2px}
-.status{padding:5px 10px;margin-bottom:6px;font-size:10px;min-height:30px;border-radius:8px}
-.kpis{gap:6px;margin-bottom:7px}
-.kpi{padding:6px 10px;border-radius:8px}
-.kpi label{font-size:8px;letter-spacing:.07em}
-.kpi strong{font-size:21px;line-height:1.05;margin:1px 0}
-.kpi small{font-size:9px}
+.top{padding:2px 0 4px;min-height:30px}.top h1{font-size:23px;line-height:1.1}
+.home{font-size:12px;padding:5px 9px}
+.filters{padding:5px 9px;gap:9px;margin-bottom:4px;border-radius:9px;align-items:center}
+.field{gap:3px}.field label{font-size:10px;letter-spacing:.08em}
+.select,.date,.number{min-height:34px;padding:5px 9px;font-size:12px}
+.date{width:130px}.number{width:58px}
+.switch{padding:2px}.switch button{font-size:12px;padding:6px 10px}
+.dateNav{gap:3px}.navbtn{height:34px;width:29px;font-size:16px}
+.btn{min-height:33px;padding:5px 10px;font-size:12px}
+.measurebar{gap:10px;margin:3px 0 4px;align-items:center}
+.measurebar .field{gap:3px}
+.status{padding:5px 10px;margin-bottom:5px;font-size:12px;min-height:29px;border-radius:8px}
+.kpis{gap:6px;margin-bottom:6px}
+.kpi{display:flex;align-items:center;gap:10px;padding:5px 10px;min-height:43px;border-radius:8px}
+.kpi label{font-size:10px;letter-spacing:.07em;white-space:nowrap}
+.kpi strong{font-size:25px;line-height:1;margin:0 0 0 auto;white-space:nowrap}
+.kpi small{display:none}
 .tablepanel{padding:10px}
-.sectionhead{margin-bottom:7px}.sectionhead h3{font-size:16px}.sectionhead p{font-size:10px}
-.search{padding:8px 10px;margin-bottom:7px;font-size:12px}
-.tablewrap{max-height:calc(100vh - 230px);min-height:400px}
-.leader{font-size:13px}.leader th{padding:8px 10px;font-size:9px}
+.sectionhead{margin-bottom:7px}.sectionhead h3{font-size:18px}.sectionhead p{font-size:11px}
+.search{padding:8px 10px;margin-bottom:7px;font-size:13px}
+.tablewrap{max-height:calc(100vh - 205px);min-height:400px}
+.leader{font-size:13px}.leader th{padding:8px 10px;font-size:10px}
 .leader td{padding:8px 10px}
-.player{min-width:180px;gap:9px}.player img{width:38px;height:38px}
-.player b{font-size:13px}.player small{font-size:10px}
-.score{font-size:16px}
+.player{min-width:180px;gap:9px}.player img{width:40px;height:40px}
+.player b{font-size:14px}.player small{font-size:11px}
+.score{font-size:17px}
 .side{margin-top:8px;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.side .panel{padding:9px}.side h3{font-size:12px;margin-bottom:5px}
-.side p,.side li{font-size:10px;line-height:1.4}
-.legend{padding:4px 0;font-size:10px}
+.side .panel{padding:9px}.side h3{font-size:13px;margin-bottom:5px}
+.side p,.side li{font-size:11px;line-height:1.4}
+.legend{padding:4px 0;font-size:11px}
 .formula{margin-top:7px}.formulaSummary{padding:8px 10px}
-.formulaSummary b{font-size:11px}.formulaSummary small{font-size:9px}
-.formulaSummary strong{font-size:10px}.formulaBody{padding:0 10px 10px}
-.weights{gap:6px}.weight{padding:7px}.weight label{font-size:10px}
-.weight input{padding:6px;font-size:12px}.weight small{font-size:9px}
-@media(max-width:700px){.wrap{width:calc(100% - 12px)}.filters .field{flex:1 1 42%}
-.measurebar .field{flex:1 1 42%}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-.content{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.tablewrap{max-height:none;min-height:350px}}
-@media(max-width:430px){.side{grid-template-columns:1fr}.top h1{font-size:17px}}
+.formulaSummary b{font-size:12px}.formulaSummary small{font-size:10px}
+.formulaSummary strong{font-size:11px}.formulaBody{padding:0 10px 10px}
+.weights{gap:6px}.weight{padding:7px}.weight label{font-size:11px}
+.weight input{padding:6px;font-size:13px}.weight small{font-size:10px}
+@media(max-width:700px){
+ .wrap{width:calc(100% - 12px)}.filters .field{flex:1 1 42%}
+ .measurebar .field{flex:1 1 42%}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .content{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}
+ .tablewrap{max-height:none;min-height:350px}
+}
+@media(max-width:430px){.side{grid-template-columns:1fr}.top h1{font-size:20px}}
 
 </style></head>
 <body><main class="wrap">
