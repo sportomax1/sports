@@ -439,6 +439,7 @@ function changeDate(which,delta){
 function weightsFromInputs(){KEYS.forEach(k=>{let v=Number($('w_'+k).value);state.weights[k]=Number.isFinite(v)?v:0})}
 function setWeights(w){KEYS.forEach(k=>$('w_'+k).value=w[k]??0);weightsFromInputs();updateFormula()}
 let activeModalPlayer=null,activeModalTab='period',seasonLogCache=new Map();
+function modalSeasonYear(){if(state.period==='season')return state.season;let d=state.period==='month'?state.month+'-15':(state.period==='week'?state.week:state.day),y=Number(d.slice(0,4)),m=Number(d.slice(5,7));return m>=10?y+1:y}
 function dateLabel(value){if(!value)return '—';let d=new Date(value);return Number.isNaN(d.getTime())?value:d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})}
 function opponentLabel(g){let o=g.opponent;return o?(o.abbr||o.name||'Opponent'):'—'}
 function playerStatsSummary(records){
@@ -468,11 +469,11 @@ function showPlayerModal(playerId){
 }
 async function loadSeasonLog(){
  if(!activeModalPlayer)return;
- let p=activeModalPlayer,key=p.id+':'+state.season+':'+state.type;
+ let p=activeModalPlayer,seasonYear=modalSeasonYear(),key=p.id+':'+seasonYear+':'+state.type;
  if(seasonLogCache.has(key)){let rec=seasonLogCache.get(key);renderSeasonModal(rec);return}
  $('modalContent').innerHTML='<div class="modal-loading">Loading '+esc(p.name)+' season game log…</div>';
- let start=state.type==='3'?state.season+'-04-01':(state.season-1)+'-10-01';
- let end=state.type==='3'?state.season+'-06-30':state.season+'-06-30';if(end>today)end=today;
+ let start=state.type==='3'?seasonYear+'-04-01':(seasonYear-1)+'-10-01';
+ let end=state.type==='3'?seasonYear+'-06-30':seasonYear+'-06-30';if(end>today)end=today;
  let ds=[];for(let d=start;d<=end;d=shift(d,1))ds.push(d);
  let boards=[],games=[],errors=0,controller=new AbortController();
  await pool(ds,6,async day=>{try{boards.push(...await board(day,controller.signal,false))}catch(e){errors++}});
@@ -483,9 +484,9 @@ async function loadSeasonLog(){
 }
 function renderSeasonModal(records,errors=0){
  if(!activeModalPlayer)return;
- let p=activeModalPlayer,avg=playerStatsSummary(records),values=records.map(g=>gameScore(g.stats));
+ let p=activeModalPlayer,seasonYear=modalSeasonYear(),avg=playerStatsSummary(records),values=records.map(g=>gameScore(g.stats));
  $('modalSummary').innerHTML=modalSummaryHtml(records);
- $('modalContent').innerHTML='<h3 class="log-title">'+esc((state.season-1)+'–'+String(state.season).slice(-2))+' season · '+records.length+' games'+(errors?' · '+errors+' request errors':'')+'</h3><div class="modal-chart-label">MVP score by game</div><svg class="modal-chart" viewBox="0 0 900 125" preserveAspectRatio="none">'+(values.length>1?'<polyline fill="none" stroke="#e8c16b" stroke-width="3" points="'+values.map((v,i)=>{let min=Math.min(...values),max=Math.max(...values),x=12+i*876/(values.length-1),y=110-(v-min)/(max-min||1)*95;return x.toFixed(1)+','+y.toFixed(1)}).join(' ')+'"/>':'')+'</svg>'+logTable(records)
+ $('modalContent').innerHTML='<h3 class="log-title">'+esc((seasonYear-1)+'–'+String(seasonYear).slice(-2))+' season · '+records.length+' games'+(errors?' · '+errors+' request errors':'')+'</h3><div class="modal-chart-label">MVP score by game</div><svg class="modal-chart" viewBox="0 0 900 125" preserveAspectRatio="none">'+(values.length>1?'<polyline fill="none" stroke="#e8c16b" stroke-width="3" points="'+values.map((v,i)=>{let min=Math.min(...values),max=Math.max(...values),x=12+i*876/(values.length-1),y=110-(v-min)/(max-min||1)*95;return x.toFixed(1)+','+y.toFixed(1)}).join(' ')+'"/>':'')+'</svg>'+logTable(records)
 }
 function closePlayerModal(){ $('playerModal').classList.add('hidden');document.body.style.overflow='';activeModalPlayer=null }
 function exportCsv(){
