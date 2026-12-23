@@ -189,6 +189,41 @@ body{font-size:14px}
  .dashboard-strip .kpi{height:40px}
 }
 
+
+/* Player trend sparklines and player detail modal */
+.trend-cell{width:118px;min-width:118px}
+.sparkline{display:block;width:108px;height:32px;overflow:visible}
+.leader tbody tr{cursor:pointer}
+.leader tbody tr:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.player-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px}
+.player-modal.hidden{display:none!important}
+.modal-backdrop{position:absolute;inset:0;background:#050a11d9;backdrop-filter:blur(5px)}
+.modal-card{position:relative;width:min(1080px,96vw);max-height:90vh;overflow:hidden;display:flex;flex-direction:column;background:#172231;border:1px solid #465a70;border-radius:16px;box-shadow:0 24px 90px #000a}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line)}
+.modal-player{display:flex;align-items:center;gap:12px;min-width:0}
+.modal-player img{width:58px;height:58px;border-radius:50%;background:#29394c;object-fit:contain}
+.modal-player h2{font-size:22px;margin:0;line-height:1.15}
+.modal-player p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.modal-close{width:38px;height:38px;border:1px solid var(--line);border-radius:9px;background:#253449;color:var(--text);font-size:18px}
+.modal-tabs{display:flex;gap:6px;padding:9px 16px;border-bottom:1px solid var(--line)}
+.modal-tabs button{border:1px solid var(--line);border-radius:8px;background:#202d3d;color:var(--text);padding:8px 13px;font-size:12px;font-weight:800}
+.modal-tabs button.active{background:var(--gold);border-color:var(--gold);color:#211a10}
+.modal-summary{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;padding:10px 16px}
+.modal-stat{background:#101923;border:1px solid #344457;border-radius:8px;padding:8px 10px;min-width:0}
+.modal-stat span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;font-weight:800}
+.modal-stat strong{display:block;font-size:18px;margin-top:2px}
+.modal-content{padding:0 16px 16px;overflow:auto;min-height:160px}
+.modal-content .log-title{font-size:14px;margin:8px 0}
+.log-table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
+.log-table th{position:sticky;top:0;background:#253448;color:#b9c8d8;text-align:right;padding:9px 8px;font-size:10px}
+.log-table td{text-align:right;padding:9px 8px;border-bottom:1px solid #314155;font-variant-numeric:tabular-nums}
+.log-table th:first-child,.log-table td:first-child,.log-table th:nth-child(2),.log-table td:nth-child(2){text-align:left}
+.log-table tr:hover{background:#2a3b4e66}
+.modal-loading{padding:24px;text-align:center;color:var(--muted)}
+.modal-chart{height:125px;width:100%;display:block;background:#101923;border:1px solid #344457;border-radius:9px;margin:8px 0}
+.modal-chart-label{font-size:11px;color:var(--muted)}
+@media(max-width:700px){.player-modal{padding:6px}.modal-card{width:100%;max-height:96vh}.modal-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.modal-player img{width:46px;height:46px}.modal-player h2{font-size:18px}.modal-content{padding:0 9px 10px}.log-table{font-size:10px}.log-table th,.log-table td{padding:7px 5px}}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><h1>MVP Award</h1><a class="home" href="./index.html">← Sports Home</a></header>
@@ -216,7 +251,7 @@ body{font-size:14px}
 <div class="panel tablepanel">
 <div class="sectionhead"><div><h3>MVP leaderboard</h3><p id="tableSub">Ranked by the current formula and selected scoring window.</p></div><div class="actions"><button class="btn subtle" id="csv">Export CSV</button><button class="btn subtle" id="copy">Copy top 10</button></div></div>
 <input class="search" id="search" type="search" placeholder="Search player or team…" aria-label="Search player or team">
-<div class="tablewrap"><table class="leader"><thead><tr><th>#</th><th>Player</th><th>GP</th><th>Score</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TO</th><th>3PM</th></tr></thead><tbody id="rows"><tr><td colspan="11" class="empty">Choose a period and analyze games.</td></tr></tbody></table></div>
+<div class="tablewrap"><table class="leader"><thead><tr><th>#</th><th>Player</th><th>GP</th><th>Score</th><th>Trend</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TO</th><th>3PM</th></tr></thead><tbody id="rows"><tr><td colspan="12" class="empty">Choose a period and analyze games.</td></tr></tbody></table></div>
 <div class="sub" id="tableNote" style="margin-top:9px">Actual completed box scores only. Player scores are recalculated locally when formula weights change.</div>
 </div>
 <aside class="side">
@@ -225,6 +260,15 @@ body{font-size:14px}
 <section class="panel"><h3>Data notes</h3><p>Source: ESPN public scoreboard and game-summary endpoints. The app scans completed game dates, then parses player box scores. Historical API coverage and browser CORS/network availability can vary. Partial loads are identified rather than silently treated as complete.</p><p id="errorText"></p></section>
 </aside>
 </section>
+<div class="player-modal hidden" id="playerModal" role="dialog" aria-modal="true" aria-labelledby="modalPlayerName">
+ <div class="modal-backdrop" data-close-modal></div>
+ <section class="modal-card">
+  <header class="modal-head"><div class="modal-player" id="modalPlayerHeader"></div><button class="modal-close" id="closePlayerModal" aria-label="Close">✕</button></header>
+  <nav class="modal-tabs" id="playerTabs"><button class="active" data-tab="period">Selected period</button><button data-tab="season">Season log</button></nav>
+  <div class="modal-summary" id="modalSummary"></div>
+  <div class="modal-content" id="modalContent"><div class="empty">Select a player to inspect their performance.</div></div>
+ </section>
+</div>
 <details class="panel formula" id="formulaDetails"><summary class="formulaSummary"><span><b>Scoring formula</b><small>Edit statistical weights</small></span><strong id="formulaText">PTS + REB + 2×AST + STL + BLK − TO</strong><span class="formulaChevron">＋</span></summary><div class="formulaBody">
 <div class="weights" id="weights">
 <div class="weight"><label for="w_pts">Points · PTS</label><input id="w_pts" type="number" step=".25" value="1"><small>Scoring</small></div>
@@ -284,7 +328,7 @@ async function cachePut(key,data){let d=await db();if(!d)return;try{d.transactio
 async function getJson(url,signal){let last;for(let i=0;i<3;i++){try{let r=await fetch(url,{signal,cache:'no-store'});if(!r.ok)throw Error('ESPN HTTP '+r.status);return await r.json()}catch(e){if(signal.aborted)throw e;last=e;if(i<2)await new Promise(ok=>setTimeout(ok,i?900:300))}}throw last}
 async function pool(items,workers,fn){let i=0;await Promise.all(Array.from({length:Math.min(workers,items.length)},async()=>{while(i<items.length){let n=i++;await fn(items[n],n)}}))}
 function image(url,alt){return url?'<img src="'+esc(url)+'" alt="'+esc(alt)+'" loading="lazy" onerror="this.style.visibility=\'hidden\'">':''}
-function eventGame(e){let c=(e.competitions||[])[0]||{},s=c.status||e.status||{},t=s.type||{};return {id:String(e.id||''),date:e.date||'',completed:!!(t.completed||t.name==='STATUS_FINAL'),seasonType:Number((e.season||{}).type||0),teams:(c.competitors||[]).map(x=>({id:String((x.team||{}).id||''),abbr:(x.team||{}).abbreviation||'',logo:(x.team||{}).logo||''}))}}
+function eventGame(e){let c=(e.competitions||[])[0]||{},s=c.status||e.status||{},t=s.type||{};return {id:String(e.id||''),date:e.date||'',completed:!!(t.completed||t.name==='STATUS_FINAL'),seasonType:Number((e.season||{}).type||0),name:e.name||'',teams:(c.competitors||[]).map(x=>({id:String((x.team||{}).id||''),abbr:(x.team||{}).abbreviation||'',name:(x.team||{}).displayName||(x.team||{}).name||'',logo:(x.team||{}).logo||'',homeAway:x.homeAway||'',score:x.score||''}))}}
 async function board(day,signal,force){
  let key='board:'+day,saved=!force?await cacheGet(key,day>=shift(today,-2)?90000:7776000000):null;if(saved)return saved;
  let j=await getJson(API+'scoreboard?dates='+day.replace(/-/g,'')+'&limit=150',signal),games=(j.events||[]).map(eventGame);await cachePut(key,games);return games
@@ -327,6 +371,18 @@ function score(p){
  let sum=KEYS.reduce((a,k)=>a+(p.totals[k]||0)*(state.weights[k]||0),0);
  return state.measure==='avg'?sum/Math.max(1,p.games):sum
 }
+function gameScore(stats){return KEYS.reduce((sum,k)=>sum+(stats[k]||0)*(state.weights[k]||0),0)}
+function playerGameRecords(playerId,games=state.games){
+ let out=[];games.forEach(g=>{let r=(g.rows||[]).find(x=>x.id===String(playerId));if(r)out.push({date:g.date||'',gameId:g.id,stats:r.stats,team:r.team,teamId:r.teamId,opponent:(g.teams||[]).find(t=>t.id!==r.teamId)||null,teams:g.teams||[]})});
+ return out.sort((a,b)=>a.date.localeCompare(b.date))
+}
+function sparkline(values){
+ if(!values.length)return '<span class="sub">—</span>';
+ let w=108,h=32,pad=3,min=Math.min(...values),max=Math.max(...values),span=max-min||1;
+ let pts=values.map((v,i)=>{let x=pad+(values.length===1?0:i*(w-2*pad)/(values.length-1)),y=h-pad-(v-min)/span*(h-2*pad);return x.toFixed(1)+','+y.toFixed(1)}).join(' ');
+ let last=pts.split(' ').pop().split(',');
+ return '<svg class="sparkline" viewBox="0 0 108 32" role="img" aria-label="MVP score trend over '+values.length+' games"><polyline fill="none" stroke="#e8c16b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="'+pts+'"/><circle cx="'+last[0]+'" cy="'+last[1]+'" r="2.7" fill="#e8c16b"/></svg>'
+}
 function visibleRows(){
  let q=state.query.toLowerCase();
  return state.players.filter(p=>p.games>=state.minGames&&(state.team==='all'||p.team===state.team)&&(!q||(p.name+' '+p.team).toLowerCase().includes(q)))
@@ -345,7 +401,7 @@ function updateFormula(){
 function renderRows(){
  let rows=visibleRows(),shown=rows.slice(0,200),body=$('rows');
  if(!shown.length)body.innerHTML='<tr><td colspan="11" class="empty">'+(state.players.length?'No players match the current filters.':'No box-score data loaded for this period.')+'</td></tr>';
- else body.innerHTML=shown.map((x,i)=>{let p=x.p,t=p.totals,avg=k=>t[k]/Math.max(1,p.games);return '<tr><td class="rank">'+(i+1)+'</td><td><div class="player">'+image(p.headshot,p.name)+'<span><b>'+esc(p.name)+'</b><small>'+esc(p.team)+'</small></span></div></td><td>'+p.games+'</td><td class="score">'+fmt(x.score,2)+'</td><td>'+fmt(state.measure==='avg'?avg('pts'):t.pts)+'</td><td>'+fmt(state.measure==='avg'?avg('reb'):t.reb)+'</td><td>'+fmt(state.measure==='avg'?avg('ast'):t.ast)+'</td><td>'+fmt(state.measure==='avg'?avg('stl'):t.stl)+'</td><td>'+fmt(state.measure==='avg'?avg('blk'):t.blk)+'</td><td>'+fmt(state.measure==='avg'?avg('to'):t.to)+'</td><td>'+fmt(state.measure==='avg'?avg('three'):t.three)+'</td></tr>'}).join('');
+ else body.innerHTML=shown.map((x,i)=>{let p=x.p,t=p.totals,avg=k=>t[k]/Math.max(1,p.games),trend=playerGameRecords(p.id,state.games).map(g=>gameScore(g.stats));return '<tr data-player="'+esc(p.id)+'" tabindex="0" aria-label="View '+esc(p.name)+' details"><td class="rank">'+(i+1)+'</td><td><div class="player">'+image(p.headshot,p.name)+'<span><b>'+esc(p.name)+'</b><small>'+esc(p.team)+'</small></span></div></td><td>'+p.games+'</td><td class="score">'+fmt(x.score,2)+'</td><td class="trend-cell">'+sparkline(trend)+'</td><td>'+fmt(state.measure==='avg'?avg('pts'):t.pts)+'</td><td>'+fmt(state.measure==='avg'?avg('reb'):t.reb)+'</td><td>'+fmt(state.measure==='avg'?avg('ast'):t.ast)+'</td><td>'+fmt(state.measure==='avg'?avg('stl'):t.stl)+'</td><td>'+fmt(state.measure==='avg'?avg('blk'):t.blk)+'</td><td>'+fmt(state.measure==='avg'?avg('to'):t.to)+'</td><td>'+fmt(state.measure==='avg'?avg('three'):t.three)+'</td></tr>'}).join('');
  $('playersKpi').textContent=rows.length;$('topScore').textContent=rows.length?fmt(rows[0].score,2):'—';$('topName').textContent=rows.length?rows[0].p.name:'No results yet';$('tableSub').textContent=range().label+' · '+(state.measure==='avg'?'per-game':'cumulative')+' scoring · '+rows.length+' eligible players';$('tableNote').textContent='Showing '+shown.length+' of '+rows.length+' eligible players. Score = '+formulaText()+'. '+(state.measure==='avg'?'Each stat is divided by games played.':'Totals are accumulated across the selected window.');
 }
 function renderAll(){renderRows();$('gamesKpi').textContent=state.games.length;$('coverage').textContent=state.scheduled?Math.round(state.games.length/state.scheduled*100)+'%':'—';$('coverageHint').textContent=state.games.length+' verified / '+state.scheduled+' discovered';$('rangeLabel').textContent=range().label+' · '+(state.type==='2'?'Regular season':state.type==='3'?'Playoffs':'All games');$('errorText').textContent=state.errors.length?state.errors.length+' request errors. First: '+state.errors[0]:'No request errors reported.'}
@@ -360,7 +416,7 @@ async function analyze(force){
   state.scheduled=games.length;
   if(!games.length)return finish('No completed games found in this period.');
   setStatus('Fetching '+games.length+' completed box scores…');
-  await pool(games,8,async g=>{if(signal.aborted)return;try{let rows=await summary(g,signal,force);if(rows.length)state.games.push({id:g.id,rows})}catch(e){if(!signal.aborted)state.errors.push(g.id+': '+e.message)}finally{state.done++;if(run===state.run){$('gameCount').textContent=state.games.length+' / '+state.scheduled+' games';if(state.done%5===0||state.done===games.length){aggregate();renderAll();setStatus('Loading box scores '+state.done+'/'+games.length+'…',state.errors.length?'error':'')}}}});
+  await pool(games,8,async g=>{if(signal.aborted)return;try{let rows=await summary(g,signal,force);if(rows.length)state.games.push({id:g.id,date:g.date,teams:g.teams||[],name:g.name||'',rows})}catch(e){if(!signal.aborted)state.errors.push(g.id+': '+e.message)}finally{state.done++;if(run===state.run){$('gameCount').textContent=state.games.length+' / '+state.scheduled+' games';if(state.done%5===0||state.done===games.length){aggregate();renderAll();setStatus('Loading box scores '+state.done+'/'+games.length+'…',state.errors.length?'error':'')}}}});
   finish('Analysis complete.');
  }catch(e){if(!signal.aborted)state.errors.push(e.message);finish('Analysis failed.')}
  function finish(msg){if(run!==state.run)return;state.abort=null;$('analyze').disabled=false;$('cancel').classList.add('hidden');aggregate();renderAll();setStatus(msg+(state.errors.length?' · '+state.errors.length+' errors; coverage may be partial.':''),state.errors.length?'error':'good')}
@@ -382,6 +438,56 @@ function changeDate(which,delta){
 }
 function weightsFromInputs(){KEYS.forEach(k=>{let v=Number($('w_'+k).value);state.weights[k]=Number.isFinite(v)?v:0})}
 function setWeights(w){KEYS.forEach(k=>$('w_'+k).value=w[k]??0);weightsFromInputs();updateFormula()}
+let activeModalPlayer=null,activeModalTab='period',seasonLogCache=new Map();
+function dateLabel(value){if(!value)return '—';let d=new Date(value);return Number.isNaN(d.getTime())?value:d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})}
+function opponentLabel(g){let o=g.opponent;return o?(o.abbr||o.name||'Opponent'):'—'}
+function playerStatsSummary(records){
+ let totals=Object.fromEntries(KEYS.map(k=>[k,0]));records.forEach(g=>KEYS.forEach(k=>totals[k]+=g.stats[k]||0));
+ let gp=records.length,avg=k=>gp?totals[k]/gp:0;
+ return {gp,score:gp?(state.measure==='avg'?gameScore(totals)/gp:gameScore(totals)):0,totals,avg}
+}
+function modalSummaryHtml(records){
+ let s=playerStatsSummary(records),cells=[['GP',s.gp],['MVP score',fmt(s.score,2)],['PTS',fmt(s.avg.pts)],['REB',fmt(s.avg.reb)],['AST',fmt(s.avg.ast)],['STL',fmt(s.avg.stl)]];
+ return cells.map(x=>'<div class="modal-stat"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('')
+}
+function logTable(records){
+ if(!records.length)return '<div class="empty">No game log entries found for this player.</div>';
+ return '<div style="overflow:auto"><table class="log-table"><thead><tr><th>Date</th><th>Opponent</th><th>Result</th><th>MVP</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TO</th><th>3PM</th></tr></thead><tbody>'+records.map(g=>{
+ let team=(g.teams||[]).find(t=>t.id===g.teamId),opp=g.opponent||{},scoreFor=team&&team.score,scoreAgainst=opp.score,result=scoreFor!==undefined&&scoreAgainst!==undefined?(Number(scoreFor)>Number(scoreAgainst)?'W':Number(scoreFor)<Number(scoreAgainst)?'L':'—'):'—';
+ return '<tr><td>'+dateLabel(g.date)+'</td><td>'+esc(opponentLabel(g))+'</td><td>'+esc(result)+(scoreFor!==undefined&&scoreAgainst!==undefined?' '+esc(scoreFor)+'–'+esc(scoreAgainst):'')+'</td><td class="score">'+fmt(gameScore(g.stats),2)+'</td>'+KEYS.map(k=>'<td>'+fmt(g.stats[k])+'</td>').join('')+'</tr>'
+ }).join('')+'</tbody></table></div>'
+}
+function showPlayerModal(playerId){
+ let p=state.players.find(x=>x.id===String(playerId));if(!p)return;
+ activeModalPlayer=p;activeModalTab='period';
+ $('modalPlayerHeader').innerHTML=image(p.headshot,p.name)+'<div><h2 id="modalPlayerName">'+esc(p.name)+'</h2><p>'+esc(p.team)+' · Player details</p></div>';
+ let records=playerGameRecords(p.id,state.games);$('modalSummary').innerHTML=modalSummaryHtml(records);
+ $('playerModal').classList.remove('hidden');document.body.style.overflow='hidden';
+ document.querySelectorAll('#playerTabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab==='period'));
+ $('modalContent').innerHTML='<h3 class="log-title">Selected period · '+records.length+' games</h3>'+logTable(records);
+}
+async function loadSeasonLog(){
+ if(!activeModalPlayer)return;
+ let p=activeModalPlayer,key=p.id+':'+state.season+':'+state.type;
+ if(seasonLogCache.has(key)){let rec=seasonLogCache.get(key);renderSeasonModal(rec);return}
+ $('modalContent').innerHTML='<div class="modal-loading">Loading '+esc(p.name)+' season game log…</div>';
+ let start=state.type==='3'?state.season+'-04-01':(state.season-1)+'-10-01';
+ let end=state.type==='3'?state.season+'-06-30':state.season+'-06-30';if(end>today)end=today;
+ let ds=[];for(let d=start;d<=end;d=shift(d,1))ds.push(d);
+ let boards=[],games=[],errors=0,controller=new AbortController();
+ await pool(ds,6,async day=>{try{boards.push(...await board(day,controller.signal,false))}catch(e){errors++}});
+ let seen=new Set();games=boards.filter(g=>g.id&&!seen.has(g.id)&&(seen.add(g.id),g.completed&&(state.type==='all'||g.seasonType===Number(state.type))));
+ let records=[];
+ await pool(games,8,async g=>{try{let rows=await summary(g,controller.signal,false),r=rows.find(x=>x.id===p.id);if(r)records.push({date:g.date,gameId:g.id,stats:r.stats,team:r.team,teamId:r.teamId,opponent:g.teams.find(t=>t.id!==r.teamId)||null,teams:g.teams||[]})}catch(e){errors++}});
+ records.sort((a,b)=>a.date.localeCompare(b.date));seasonLogCache.set(key,records);renderSeasonModal(records,errors)
+}
+function renderSeasonModal(records,errors=0){
+ if(!activeModalPlayer)return;
+ let p=activeModalPlayer,avg=playerStatsSummary(records),values=records.map(g=>gameScore(g.stats));
+ $('modalSummary').innerHTML=modalSummaryHtml(records);
+ $('modalContent').innerHTML='<h3 class="log-title">'+esc((state.season-1)+'–'+String(state.season).slice(-2))+' season · '+records.length+' games'+(errors?' · '+errors+' request errors':'')+'</h3><div class="modal-chart-label">MVP score by game</div><svg class="modal-chart" viewBox="0 0 900 125" preserveAspectRatio="none">'+(values.length>1?'<polyline fill="none" stroke="#e8c16b" stroke-width="3" points="'+values.map((v,i)=>{let min=Math.min(...values),max=Math.max(...values),x=12+i*876/(values.length-1),y=110-(v-min)/(max-min||1)*95;return x.toFixed(1)+','+y.toFixed(1)}).join(' ')+'"/>':'')+'</svg>'+logTable(records)
+}
+function closePlayerModal(){ $('playerModal').classList.add('hidden');document.body.style.overflow='';activeModalPlayer=null }
 function exportCsv(){
  let rows=visibleRows();if(!rows.length)return;
  let data=[['Rank','Player','Team','Games','MVP Score','PTS','REB','AST','STL','BLK','TO','3PM'],...rows.map((x,i)=>[i+1,x.p.name,x.p.team,x.p.games,fmt(x.score,4),...KEYS.map(k=>x.p.totals[k])])];
@@ -401,6 +507,11 @@ function init(){
  $('saveFormula').onclick=()=>{weightsFromInputs();localStorage.setItem('mvp-award-formula',JSON.stringify(state.weights));$('formulaSaved').textContent='Saved in this browser.'};
  $('loadFormula').onclick=()=>{try{let w=JSON.parse(localStorage.getItem('mvp-award-formula'));if(!w)throw Error();setWeights(w);$('formulaSaved').textContent='Saved formula loaded.'}catch(e){$('formulaSaved').textContent='No saved formula found.'}};
  $('csv').onclick=exportCsv;$('copy').onclick=copyTop;
+ $('rows').onclick=e=>{let tr=e.target.closest('tr[data-player]');if(tr)showPlayerModal(tr.dataset.player)};
+ $('rows').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-player]')){e.preventDefault();showPlayerModal(e.target.dataset.player)}};
+ $('playerTabs').onclick=e=>{let b=e.target.closest('[data-tab]');if(!b||!activeModalPlayer)return;activeModalTab=b.dataset.tab;document.querySelectorAll('#playerTabs button').forEach(x=>x.classList.toggle('active',x===b));if(activeModalTab==='period'){let rec=playerGameRecords(activeModalPlayer.id,state.games);$('modalSummary').innerHTML=modalSummaryHtml(rec);$('modalContent').innerHTML='<h3 class="log-title">Selected period · '+rec.length+' games</h3>'+logTable(rec)}else loadSeasonLog()};
+ $('closePlayerModal').onclick=closePlayerModal;$('playerModal').querySelector('[data-close-modal]').onclick=closePlayerModal;
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('playerModal').classList.contains('hidden'))closePlayerModal()});
  let saved=localStorage.getItem('mvp-award-formula');if(saved){try{let w=JSON.parse(saved);if(w&&typeof w==='object')setWeights(w)}catch(e){}}
  analyze(false);
 }
