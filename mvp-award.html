@@ -131,6 +131,19 @@ body{font-size:14px}
 }
 @media(max-width:430px){.side{grid-template-columns:1fr}.top h1{font-size:20px}}
 
+
+/* Remove artificial flex gaps: keep controls grouped at the left */
+.filters > .spacer,
+.measurebar > .spacer{display:none!important;flex:0!important}
+.filters{justify-content:flex-start;flex-wrap:nowrap}
+.filters #analyze{margin-left:2px}
+.measurebar{justify-content:flex-start;flex-wrap:nowrap}
+#rangeLabel{margin-left:4px;white-space:nowrap}
+@media(max-width:900px){
+ .filters,.measurebar{flex-wrap:wrap}
+ #rangeLabel{margin-left:0}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><h1>MVP Award</h1><a class="home" href="./index.html">← Sports Home</a></header>
