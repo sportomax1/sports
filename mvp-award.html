@@ -144,31 +144,73 @@ body{font-size:14px}
  #rangeLabel{margin-left:0}
 }
 
+
+/* Full-width, compact dashboard architecture. Typography remains readable. */
+.top{padding:2px 0 4px;min-height:30px}
+.top h1{font-size:23px;line-height:1.1}
+.control-deck{display:flex;align-items:end;gap:8px 12px;flex-wrap:nowrap;padding:7px 10px;margin:0 0 6px;width:100%;min-height:57px}
+.control-deck .field{flex:0 0 auto;min-width:0;gap:3px}
+.control-deck .field label{font-size:10px;line-height:1.1;white-space:nowrap}
+.control-deck .switch{white-space:nowrap}
+.control-deck .switch button{font-size:12px;padding:6px 10px}
+.control-deck .select,.control-deck .date,.control-deck .number{height:33px;min-height:33px;font-size:12px;padding:5px 8px}
+.control-deck .date{width:128px}
+.control-deck .number{width:54px}
+.control-deck .navbtn{height:33px;width:27px}
+.control-deck .btn{height:33px;min-height:33px;font-size:12px;padding:5px 11px;white-space:nowrap}
+.control-deck .action-field{display:flex;align-items:center;gap:5px}
+.control-deck .action-field label{display:none}
+.control-deck .deck-range{margin-left:auto;align-self:center;white-space:nowrap;font-size:11px}
+.dashboard-strip{display:grid;grid-template-columns:minmax(190px,1.4fr) repeat(4,minmax(120px,.7fr));gap:6px;margin:0 0 7px;width:100%}
+.dashboard-strip .status,.dashboard-strip .kpi{height:39px;min-height:39px;margin:0;padding:4px 10px;border-radius:8px;display:flex;align-items:center;gap:8px;min-width:0}
+.dashboard-strip .status{justify-content:space-between;font-size:12px}
+.dashboard-strip .status span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dashboard-strip .status strong{font-size:12px;white-space:nowrap}
+.dashboard-strip .kpi{justify-content:space-between}
+.dashboard-strip .kpi label{font-size:10px;white-space:nowrap;letter-spacing:.04em}
+.dashboard-strip .kpi strong{font-size:19px;line-height:1;white-space:nowrap;margin:0 0 0 auto}
+.dashboard-strip .kpi small{display:block;font-size:10px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.dashboard-strip .leader-kpi{justify-content:flex-start}
+.dashboard-strip .leader-kpi strong{margin-left:auto}
+.dashboard-strip .coverage-detail{display:none}
+.content{margin-top:0}
+@media(max-width:1250px){
+ .control-deck{flex-wrap:wrap;align-items:end}
+ .control-deck .deck-range{margin-left:auto}
+ .dashboard-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .dashboard-strip .status{grid-column:1/-1}
+}
+@media(max-width:700px){
+ .control-deck{gap:8px;align-items:end}
+ .control-deck .field{flex:1 1 auto}
+ .control-deck .deck-range{width:100%;margin:0}
+ .dashboard-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dashboard-strip .status{grid-column:1/-1}
+ .dashboard-strip .kpi{height:40px}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><h1>MVP Award</h1><a class="home" href="./index.html">← Sports Home</a></header>
-<section class="panel filters" aria-label="Analysis filters">
-<div class="field"><label>Time period</label><div class="switch" id="periods"><button data-period="day" class="active">Day</button><button data-period="week">Week</button><button data-period="month">Month</button><button data-period="season">Season</button></div></div>
-<div class="field" id="dayField"><label>Game date</label><div class="dateNav"><button class="navbtn" id="dayPrev">‹</button><input class="date" type="date" id="day"><button class="navbtn" id="dayNext">›</button></div></div>
-<div class="field hidden" id="weekField"><label>Week containing</label><div class="dateNav"><button class="navbtn" id="weekPrev">‹</button><input class="date" type="date" id="week"><button class="navbtn" id="weekNext">›</button></div></div>
-<div class="field hidden" id="monthField"><label>Month</label><div class="dateNav"><button class="navbtn" id="monthPrev">‹</button><input class="date" type="month" id="month"><button class="navbtn" id="monthNext">›</button></div></div>
-<div class="field hidden" id="seasonField"><label>NBA season</label><div class="dateNav"><button class="navbtn" id="seasonPrev">‹</button><select class="select" id="season"></select><button class="navbtn" id="seasonNext">›</button></div></div>
-<div class="field"><label>Games included</label><select class="select" id="seasonType"><option value="2">Regular season</option><option value="3">Playoffs</option><option value="all">All competitions</option></select></div>
-<div class="spacer"></div><button class="btn primary" id="analyze">↻ Analyze period</button><button class="btn danger hidden" id="cancel">Stop</button>
+<section class="panel filters control-deck" aria-label="MVP leaderboard controls">
+  <div class="field"><label>Period</label><div class="switch" id="periods"><button data-period="day" class="active">Day</button><button data-period="week">Week</button><button data-period="month">Month</button><button data-period="season">Season</button></div></div>
+  <div class="field date-field" id="dayField"><label>Game date</label><div class="dateNav"><button class="navbtn" id="dayPrev">‹</button><input class="date" type="date" id="day"><button class="navbtn" id="dayNext">›</button></div></div>
+  <div class="field date-field hidden" id="weekField"><label>Week of</label><div class="dateNav"><button class="navbtn" id="weekPrev">‹</button><input class="date" type="date" id="week"><button class="navbtn" id="weekNext">›</button></div></div>
+  <div class="field date-field hidden" id="monthField"><label>Month</label><div class="dateNav"><button class="navbtn" id="monthPrev">‹</button><input class="date" type="month" id="month"><button class="navbtn" id="monthNext">›</button></div></div>
+  <div class="field date-field hidden" id="seasonField"><label>NBA season</label><div class="dateNav"><button class="navbtn" id="seasonPrev">‹</button><select class="select" id="season"></select><button class="navbtn" id="seasonNext">›</button></div></div>
+  <div class="field"><label>Competition</label><select class="select" id="seasonType"><option value="2">Regular season</option><option value="3">Playoffs</option><option value="all">All competitions</option></select></div>
+  <div class="field"><label>Scoring</label><div class="switch" id="measure"><button data-measure="avg" class="active">Per game</button><button data-measure="total">Totals</button></div></div>
+  <div class="field compact-field"><label for="minGames">Min GP</label><input class="number" id="minGames" type="number" min="1" max="100" value="1"></div>
+  <div class="field"><label for="team">Team</label><select class="select" id="team"><option value="all">All teams</option></select></div>
+  <div class="field action-field"><label>&nbsp;</label><button class="btn primary" id="analyze">↻ Analyze</button><button class="btn danger hidden" id="cancel">Stop</button></div>
+  <div class="deck-range sub" id="rangeLabel">2026–27 NBA regular season</div>
 </section>
-
-<div class="measurebar">
-<div class="field"><label>Score calculation</label><div class="switch" id="measure"><button data-measure="avg" class="active">Per game</button><button data-measure="total">Season / period total</button></div></div>
-<div class="field"><label for="minGames">Minimum games</label><input class="number" id="minGames" type="number" min="1" max="100" value="1"></div>
-<div class="field"><label for="team">Team filter</label><select class="select" id="team"><option value="all">All NBA teams</option></select></div>
-<div class="spacer"></div><div class="sub" id="rangeLabel">2026–27 NBA regular season</div>
-</div>
-<div class="panel status" id="status" role="status"><span>Ready. Analyze a period to load completed games.</span><strong id="gameCount">0 games</strong></div>
-<section class="kpis">
-<div class="panel kpi"><label>Players evaluated</label><strong id="playersKpi">0</strong><small>Players with box-score appearances</small></div>
-<div class="panel kpi"><label>Completed games</label><strong id="gamesKpi">0</strong><small>Successfully parsed box scores</small></div>
-<div class="panel kpi"><label>Current MVP score</label><strong id="topScore">—</strong><small id="topName">No results yet</small></div>
-<div class="panel kpi"><label>Data coverage</label><strong id="coverage">—</strong><small id="coverageHint">Completed / discovered games</small></div>
+<section class="dashboard-strip" aria-label="Analysis summary">
+  <div class="panel status" id="status" role="status"><span>Ready. Analyze a period to load completed games.</span><strong id="gameCount">0 games</strong></div>
+  <div class="panel kpi"><label>Players</label><strong id="playersKpi">0</strong></div>
+  <div class="panel kpi"><label>Games</label><strong id="gamesKpi">0</strong></div>
+  <div class="panel kpi leader-kpi"><label>Leader</label><strong id="topScore">—</strong><small id="topName">No results yet</small></div>
+  <div class="panel kpi"><label>Coverage</label><strong id="coverage">—</strong><small id="coverageHint" class="coverage-detail">Completed / discovered</small></div>
 </section>
 <section class="content">
 <div class="panel tablepanel">
