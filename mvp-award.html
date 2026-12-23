@@ -224,6 +224,21 @@ body{font-size:14px}
 .modal-chart-label{font-size:11px;color:var(--muted)}
 @media(max-width:700px){.player-modal{padding:6px}.modal-card{width:100%;max-height:96vh}.modal-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.modal-player img{width:46px;height:46px}.modal-player h2{font-size:18px}.modal-content{padding:0 9px 10px}.log-table{font-size:10px}.log-table th,.log-table td{padding:7px 5px}}
 
+
+/* Consistent NBA team branding across leaderboard and player logs */
+.team-logo{width:21px;height:21px;object-fit:contain;display:inline-block;vertical-align:middle;flex:0 0 auto}
+.player-team{display:flex!important;align-items:center;gap:5px;color:var(--muted)}
+.player-team .team-logo{width:17px;height:17px}
+.team-badge{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:11px;color:var(--text)}
+.team-badge b{font-size:11px;font-weight:750}
+.matchup-logos{display:inline-flex;align-items:center;gap:7px}
+.versus{font-size:9px;color:var(--muted);font-weight:800}
+.modal-team-line{display:flex;align-items:center;gap:7px}
+.modal-team-line .team-logo{width:24px;height:24px}
+.modal-team-line span{color:var(--muted)}
+.log-table th:nth-child(2),.log-table td:nth-child(2){text-align:left}
+.log-table .team-logo{width:23px;height:23px}
+@media(max-width:700px){.team-badge{font-size:10px}.matchup-logos{gap:4px}.team-badge .team-logo{width:19px;height:19px}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><h1>MVP Award</h1><a class="home" href="./index.html">← Sports Home</a></header>
@@ -328,6 +343,8 @@ async function cachePut(key,data){let d=await db();if(!d)return;try{d.transactio
 async function getJson(url,signal){let last;for(let i=0;i<3;i++){try{let r=await fetch(url,{signal,cache:'no-store'});if(!r.ok)throw Error('ESPN HTTP '+r.status);return await r.json()}catch(e){if(signal.aborted)throw e;last=e;if(i<2)await new Promise(ok=>setTimeout(ok,i?900:300))}}throw last}
 async function pool(items,workers,fn){let i=0;await Promise.all(Array.from({length:Math.min(workers,items.length)},async()=>{while(i<items.length){let n=i++;await fn(items[n],n)}}))}
 function image(url,alt){return url?'<img src="'+esc(url)+'" alt="'+esc(alt)+'" loading="lazy" onerror="this.style.visibility=\'hidden\'">':''}
+function teamLogo(url,alt='',cls='team-logo'){return url?'<img class="'+cls+'" src="'+esc(url)+'" alt="'+esc(alt)+'" loading="lazy" onerror="this.style.display=\'none\'">':''}
+function teamBadge(url,abbr,name=''){return '<span class="team-badge">'+teamLogo(url,name||abbr,'team-logo')+'<b>'+esc(abbr||name||'—')+'</b></span>'}
 function eventGame(e){let c=(e.competitions||[])[0]||{},s=c.status||e.status||{},t=s.type||{};return {id:String(e.id||''),date:e.date||'',completed:!!(t.completed||t.name==='STATUS_FINAL'),seasonType:Number((e.season||{}).type||0),name:e.name||'',teams:(c.competitors||[]).map(x=>({id:String((x.team||{}).id||''),abbr:(x.team||{}).abbreviation||'',name:(x.team||{}).displayName||(x.team||{}).name||'',logo:(x.team||{}).logo||'',homeAway:x.homeAway||'',score:x.score||''}))}}
 async function board(day,signal,force){
  let key='board:'+day,saved=!force?await cacheGet(key,day>=shift(today,-2)?90000:7776000000):null;if(saved)return saved;
@@ -401,7 +418,7 @@ function updateFormula(){
 function renderRows(){
  let rows=visibleRows(),shown=rows.slice(0,200),body=$('rows');
  if(!shown.length)body.innerHTML='<tr><td colspan="12" class="empty">'+(state.players.length?'No players match the current filters.':'No box-score data loaded for this period.')+'</td></tr>';
- else body.innerHTML=shown.map((x,i)=>{let p=x.p,t=p.totals,avg=k=>t[k]/Math.max(1,p.games),trend=playerGameRecords(p.id,state.games).map(g=>gameScore(g.stats));return '<tr data-player="'+esc(p.id)+'" tabindex="0" aria-label="View '+esc(p.name)+' details"><td class="rank">'+(i+1)+'</td><td><div class="player">'+image(p.headshot,p.name)+'<span><b>'+esc(p.name)+'</b><small>'+esc(p.team)+'</small></span></div></td><td>'+p.games+'</td><td class="score">'+fmt(x.score,2)+'</td><td class="trend-cell">'+sparkline(trend)+'</td><td>'+fmt(state.measure==='avg'?avg('pts'):t.pts)+'</td><td>'+fmt(state.measure==='avg'?avg('reb'):t.reb)+'</td><td>'+fmt(state.measure==='avg'?avg('ast'):t.ast)+'</td><td>'+fmt(state.measure==='avg'?avg('stl'):t.stl)+'</td><td>'+fmt(state.measure==='avg'?avg('blk'):t.blk)+'</td><td>'+fmt(state.measure==='avg'?avg('to'):t.to)+'</td><td>'+fmt(state.measure==='avg'?avg('three'):t.three)+'</td></tr>'}).join('');
+ else body.innerHTML=shown.map((x,i)=>{let p=x.p,t=p.totals,avg=k=>t[k]/Math.max(1,p.games),trend=playerGameRecords(p.id,state.games).map(g=>gameScore(g.stats));return '<tr data-player="'+esc(p.id)+'" tabindex="0" aria-label="View '+esc(p.name)+' details"><td class="rank">'+(i+1)+'</td><td><div class="player">'+image(p.headshot,p.name)+'<span><b>'+esc(p.name)+'</b><small class="player-team">'+teamLogo(p.logo,p.team)+'<span>'+esc(p.team)+'</span></small></span></div></td><td>'+p.games+'</td><td class="score">'+fmt(x.score,2)+'</td><td class="trend-cell">'+sparkline(trend)+'</td><td>'+fmt(state.measure==='avg'?avg('pts'):t.pts)+'</td><td>'+fmt(state.measure==='avg'?avg('reb'):t.reb)+'</td><td>'+fmt(state.measure==='avg'?avg('ast'):t.ast)+'</td><td>'+fmt(state.measure==='avg'?avg('stl'):t.stl)+'</td><td>'+fmt(state.measure==='avg'?avg('blk'):t.blk)+'</td><td>'+fmt(state.measure==='avg'?avg('to'):t.to)+'</td><td>'+fmt(state.measure==='avg'?avg('three'):t.three)+'</td></tr>'}).join('');
  $('playersKpi').textContent=rows.length;$('topScore').textContent=rows.length?fmt(rows[0].score,2):'—';$('topName').textContent=rows.length?rows[0].p.name:'No results yet';$('tableSub').textContent=range().label+' · '+(state.measure==='avg'?'per-game':'cumulative')+' scoring · '+rows.length+' eligible players';$('tableNote').textContent='Showing '+shown.length+' of '+rows.length+' eligible players. Score = '+formulaText()+'. '+(state.measure==='avg'?'Each stat is divided by games played.':'Totals are accumulated across the selected window.');
 }
 function renderAll(){renderRows();$('gamesKpi').textContent=state.games.length;$('coverage').textContent=state.scheduled?Math.round(state.games.length/state.scheduled*100)+'%':'—';$('coverageHint').textContent=state.games.length+' verified / '+state.scheduled+' discovered';$('rangeLabel').textContent=range().label+' · '+(state.type==='2'?'Regular season':state.type==='3'?'Playoffs':'All games');$('errorText').textContent=state.errors.length?state.errors.length+' request errors. First: '+state.errors[0]:'No request errors reported.'}
@@ -455,13 +472,13 @@ function logTable(records){
  if(!records.length)return '<div class="empty">No game log entries found for this player.</div>';
  return '<div style="overflow:auto"><table class="log-table"><thead><tr><th>Date</th><th>Opponent</th><th>Result</th><th>MVP</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TO</th><th>3PM</th></tr></thead><tbody>'+records.map(g=>{
  let team=(g.teams||[]).find(t=>t.id===g.teamId),opp=g.opponent||{},scoreFor=team&&team.score,scoreAgainst=opp.score,result=scoreFor!==undefined&&scoreAgainst!==undefined?(Number(scoreFor)>Number(scoreAgainst)?'W':Number(scoreFor)<Number(scoreAgainst)?'L':'—'):'—';
- return '<tr><td>'+dateLabel(g.date)+'</td><td>'+esc(opponentLabel(g))+'</td><td>'+esc(result)+(scoreFor!==undefined&&scoreAgainst!==undefined?' '+esc(scoreFor)+'–'+esc(scoreAgainst):'')+'</td><td class="score">'+fmt(gameScore(g.stats),2)+'</td>'+KEYS.map(k=>'<td>'+fmt(g.stats[k])+'</td>').join('')+'</tr>'
+ return '<tr><td>'+dateLabel(g.date)+'</td><td><span class="matchup-logos">'+teamBadge(team&&team.logo,g.team||'')+'<span class="versus">vs</span>'+teamBadge(opp.logo,opp.abbr||opp.name||'')+'</span></td><td>'+esc(result)+(scoreFor!==undefined&&scoreAgainst!==undefined?' '+esc(scoreFor)+'–'+esc(scoreAgainst):'')+'</td><td class="score">'+fmt(gameScore(g.stats),2)+'</td>'+KEYS.map(k=>'<td>'+fmt(g.stats[k])+'</td>').join('')+'</tr>'
  }).join('')+'</tbody></table></div>'
 }
 function showPlayerModal(playerId){
  let p=state.players.find(x=>x.id===String(playerId));if(!p)return;
  activeModalPlayer=p;activeModalTab='period';
- $('modalPlayerHeader').innerHTML=image(p.headshot,p.name)+'<div><h2 id="modalPlayerName">'+esc(p.name)+'</h2><p>'+esc(p.team)+' · Player details</p></div>';
+ $('modalPlayerHeader').innerHTML=image(p.headshot,p.name)+'<div><h2 id="modalPlayerName">'+esc(p.name)+'</h2><p class="modal-team-line">'+teamLogo(p.logo,p.team)+'<b>'+esc(p.team)+'</b><span>Player details</span></p></div>';
  let records=playerGameRecords(p.id,state.games);$('modalSummary').innerHTML=modalSummaryHtml(records);
  $('playerModal').classList.remove('hidden');document.body.style.overflow='hidden';
  document.querySelectorAll('#playerTabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab==='period'));
